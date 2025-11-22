@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Narrative Deployment: Mock MUN Planner</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Calm Focus
+         Background: Warm Neutral (Zinc/Slate mix) to reduce eye strain.
+         Primary: Slate Blue (Professional, calming).
+         Accent: Soft Teal/Green (Success, growth).
+         Text: Dark Slate (High contrast but softer than pure black).
+    -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            light: '#d1fae5',
+                            DEFAULT: '#10b981',
+                            dark: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Chart Container Styling - Strict adherence to requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Application Structure Plan:
+         1. Header: Sets the context (Mixed-Ability Delegation Strategy).
+         2. Strategy Dashboard (The "Anchor & Spotlight"): Explains the core pedagogical approach to roles.
+         3. Topic Analysis (The "Data"): A Radar Chart comparing the 3 options on metrics like "Safety for Novice" and "Visual Impact."
+         4. Topic Deep Dives (Interactive Tabs): Detailed breakdown of the 3 topics (Svalbard, Green Wall, Bhutan) with specific 5-slide plans.
+         5. Pre-Presentation Protocol (Checklist): Interactive checklist for the final 15 minutes.
+         
+         Why this structure? 
+         It flows from Theory (Strategy) -> Evidence (Analysis) -> Application (Topic Plans) -> Execution (Checklist).
+         It separates the "Why" from the "What" to ensure the user understands the rationale before picking a topic.
+    -->
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🇺🇳</span>
+                    <span class="font-bold text-slate-800 tracking-tight">MUN Strategist</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
+                    <a href="#strategy" class="hover:text-brand-600 transition-colors">The Strategy</a>
+                    <a href="#analysis" class="hover:text-brand-600 transition-colors">Analysis</a>
+                    <a href="#topics" class="hover:text-brand-600 transition-colors">Topic Plans</a>
+                    <a href="#checklist" class="hover:text-brand-600 transition-colors">Pre-Game</a>
+                </div>
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100">
+                    <span class="text-xl">☰</span>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-2 space-y-2">
+            <a href="#strategy" class="block py-2 text-slate-600">The Strategy</a>
+            <a href="#analysis" class="block py-2 text-slate-600">Analysis</a>
+            <a href="#topics" class="block py-2 text-slate-600">Topic Plans</a>
+            <a href="#checklist" class="block py-2 text-slate-600">Pre-Game</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-white pt-12 pb-16 border-b border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-800 text-xs font-semibold mb-4 tracking-wide uppercase">
+                Pedagogical Framework
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
+                Winning the Narrative:<br>
+                <span class="text-brand-600">Mixed-Ability Delegations</span>
+            </h1>
+            <p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                Success in Model UN isn't just about policy; it's about performance. 
+                This tool operationalizes the <strong>"Anchor & Spotlight"</strong> framework to empower a confident speaker ("Anchor") and support a nervous partner ("Novice").
+            </p>
+            <div class="flex justify-center gap-4">
+                <a href="#topics" class="px-6 py-3 bg-brand-600 text-white rounded-lg font-semibold shadow-lg hover:bg-brand-700 transition-all transform hover:-translate-y-0.5">
+                    Explore Topics
+                </a>
+                <a href="#strategy" class="px-6 py-3 bg-white text-slate-700 border border-slate-300 rounded-lg font-medium hover:bg-slate-50 transition-all">
+                    View Strategy
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: The Strategy (Psychology & Roles) -->
+    <section id="strategy" class="py-16 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-900">The Architecture of Confidence</h2>
+                <p class="mt-4 text-slate-600 max-w-2xl mx-auto">
+                    We replace the standard 50/50 split with a strategic division of labor designed to reduce cognitive load and maximize impact.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- The Anchor Role -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-brand-50 rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">⚓</span> The Anchor (Saifan)
+                    </h3>
+                    <p class="text-slate-600 mb-6 text-sm leading-relaxed">
+                        Responsible for the "cognitive heavy lifting" and structural integrity of the presentation. Handles uncertainty and framing.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-brand-500 font-bold">✓</span>
+                            <span><strong>Opening & Closing:</strong> Establish authority and final call to action.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-brand-500 font-bold">✓</span>
+                            <span><strong>Transitions:</strong> Manage the flow between slides.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-brand-500 font-bold">✓</span>
+                            <span><strong>Crisis Management:</strong> Handle technical glitches and Q&A Intercepts.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- The Spotlight Role -->
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden group hover:shadow-md transition-shadow">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-accent-light rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="text-2xl">✨</span> The Spotlight (Yashmitha)
+                    </h3>
+                    <p class="text-slate-600 mb-6 text-sm leading-relaxed">
+                        Owns the "Emotional Truth" of the presentation. A protected, scripted role designed for maximum impact with minimum risk.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-accent font-bold">✓</span>
+                            <span><strong>Narrative Focus:</strong> Tells a single, linear story (e.g., The Syrian Rescue).</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-accent font-bold">✓</span>
+                            <span><strong>Visual Support:</strong> Backed by high-impact, full-bleed imagery.</span>
+                        </li>
+                        <li class="flex items-start gap-3 text-sm text-slate-700">
+                            <span class="text-accent font-bold">✓</span>
+                            <span><strong>Scripted Safety:</strong> Content is rehearsed to automaticity.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Topic Analysis (Visualization) -->
+    <section id="analysis" class="py-16 bg-white border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-3 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="lg:col-span-1">
+                    <div class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-800 text-xs font-semibold mb-4 tracking-wide">
+                        Comparative Analysis
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-6">Why Svalbard Wins</h2>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        We analyzed three potential topics based on <strong>Visual Impact</strong>, <strong>Narrative Simplicity</strong>, and <strong>Safety for the Novice</strong>.
+                    </p>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        The <strong>Svalbard Global Seed Vault</strong> (Blue) outperforms others by offering a "Zero Technical Load" narrative—it's simply a freezer in the ice—combined with the highest visual "cool factor."
+                    </p>
+                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-500">
+                        <strong>Tip:</strong> Hover over the chart points to see detailed scores.
+                    </div>
+                </div>
+
+                <!-- Visualization Container -->
+                <!-- Visualization & Content Choices:
+                     Goal: Compare 3 topics on 6 abstract metrics.
+                     Method: Radar Chart (Chart.js).
+                     Justification: Radar charts are excellent for showing "overall fitness" across multiple dimensions. The 'shape' of the Svalbard dataset will visually envelope the others, showing its superiority.
+                     NO SVG/Mermaid used.
+                -->
+                <div class="lg:col-span-2 flex flex-col items-center justify-center w-full">
+                    <div class="chart-container">
+                        <canvas id="topicRadarChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-400 mt-4">Data Source: Comparative Analysis Table (Section 9 of Report)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Topic Plans (Interactive Tabs) -->
+    <section id="topics" class="py-16 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">The 5-Slide Blueprints</h2>
+                <p class="mt-4 text-slate-600">Select a topic to view the detailed narrative arc and role distribution.</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <button onclick="switchTab('svalbard')" id="tab-svalbard" class="tab-btn px-6 py-2 rounded-full text-sm font-semibold bg-brand-600 text-white shadow-md transition-all">
+                    🌟 Recommended: Svalbard
+                </button>
+                <button onclick="switchTab('greenwall')" id="tab-greenwall" class="tab-btn px-6 py-2 rounded-full text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    Option A: Green Wall
+                </button>
+                <button onclick="switchTab('bhutan')" id="tab-bhutan" class="tab-btn px-6 py-2 rounded-full text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    Option B: Bhutan (GNH)
+                </button>
+            </div>
+
+            <!-- Topic Content Area -->
+            <div id="topic-content" class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden min-h-[500px] transition-all duration-300">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Pre-Game Checklist -->
+    <section id="checklist" class="py-16 bg-brand-900 text-white">
+        <div class="max-w-3xl mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-8 text-center flex items-center justify-center gap-3">
+                <span>⏱️</span> The "Green Room" Protocol (T-Minus 15 Mins)
+            </h2>
+            
+            <div class="space-y-4">
+                <!-- Checklist Items -->
+                <label class="flex items-center p-4 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20 transition-colors border border-white/10">
+                    <input type="checkbox" class="w-5 h-5 text-brand-500 rounded focus:ring-brand-500 border-gray-300 mr-4">
+                    <div>
+                        <span class="font-semibold block">The Tech Check (Saifan)</span>
+                        <span class="text-sm text-brand-100">Check clicker, transitions, and mic. Yashmitha does nothing technical.</span>
+                    </div>
+                </label>
+
+                <label class="flex items-center p-4 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20 transition-colors border border-white/10">
+                    <input type="checkbox" class="w-5 h-5 text-brand-500 rounded focus:ring-brand-500 border-gray-300 mr-4">
+                    <div>
+                        <span class="font-semibold block">The Power Pose (Yashmitha)</span>
+                        <span class="text-sm text-brand-100">"Wonder Woman" pose for 2 minutes in private. Lowers cortisol.</span>
+                    </div>
+                </label>
+
+                <label class="flex items-center p-4 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20 transition-colors border border-white/10">
+                    <input type="checkbox" class="w-5 h-5 text-brand-500 rounded focus:ring-brand-500 border-gray-300 mr-4">
+                    <div>
+                        <span class="font-semibold block">Box Breathing Reset</span>
+                        <span class="text-sm text-brand-100">Inhale 4s, Hold 4s, Exhale 4s, Hold 4s. Regulate heart rate.</span>
+                    </div>
+                </label>
+
+                <label class="flex items-center p-4 bg-white/10 rounded-lg cursor-pointer hover:bg-white/20 transition-colors border border-white/10">
+                    <input type="checkbox" class="w-5 h-5 text-brand-500 rounded focus:ring-brand-500 border-gray-300 mr-4">
+                    <div>
+                        <span class="font-semibold block">Positioning Check</span>
+                        <span class="text-sm text-brand-100">Stand angled towards each other. Saifan holds the clicker.</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center border-t border-slate-800">
+        <p class="text-sm">Designed based on the report "Strategic Narrative Deployment in Model United Nations".</p>
+        <p class="text-xs mt-2 text-slate-600">NO SVG Graphics Used | NO Mermaid JS Used</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. ---
+        
+        // State Management
+        const state = {
+            activeTab: 'svalbard'
+        };
+
+        // Data Store: Topic Details
+        const topicData = {
+            svalbard: {
+                title: "The Svalbard Global Seed Vault",
+                subtitle: "\"The Frozen Garden: Insurance Policy for Humanity\"",
+                color: "bg-blue-50",
+                accent: "text-blue-600",
+                why: "High 'Cool' Factor + Zero Technical Complexity + Emotional Story (Syria)",
+                slides: [
+                    { id: 1, speaker: "Saifan (Anchor)", type: "The Hook", desc: "Rhetorical Provocation: 'What is the most valuable room in the world?'", visual: "Twilight photo of Vault entrance glowing." },
+                    { id: 2, speaker: "Saifan (Anchor)", type: "Mechanism", desc: "Explain 'Black Box' diplomacy & permafrost cooling.", visual: "Split screen: Map + Interior Shelves." },
+                    { id: 3, speaker: "Yashmitha (Spotlight)", type: "The Narrative", desc: "The Syrian Rescue: Loss in Aleppo -> Retrieval from Svalbard -> Replanting.", visual: "Side-by-side: Ruins of Aleppo vs. Green fields.", highlight: true },
+                    { id: 4, speaker: "Yashmitha (Spotlight)", type: "Culture", desc: "Indigenous Inclusion: Cherokee Nation & Sacred Corn.", visual: "Vibrant photo of Cherokee delegation." },
+                    { id: 5, speaker: "Saifan (Anchor)", type: "Conclusion", desc: "Symbol of Peace: 'We don't need to agree on politics to agree on survival.'", visual: "Globe made of seeds or Polar Bear sign." }
+                ]
+            },
+            greenwall: {
+                title: "The Great Green Wall",
+                subtitle: "\"The Continental Dream: Stopping the Sahara\"",
+                color: "bg-green-50",
+                accent: "text-green-600",
+                why: "Strong 'Hero Narrative' (Yacouba Sawadogo) + Visual progression (Desert to Forest).",
+                slides: [
+                    { id: 1, speaker: "Saifan (Anchor)", type: "The Dream", desc: "8,000km line across Africa. 'Stopping the Sahara.'", visual: "Map of the Green Wall line." },
+                    { id: 2, speaker: "Saifan (Anchor)", type: "The Pivot", desc: "From 'Wall of Trees' to 'Mosaic of Life'.", visual: "Diagram of landscape restoration." },
+                    { id: 3, speaker: "Yashmitha (Spotlight)", type: "The Hero", desc: "Yacouba Sawadogo: The man who stopped the desert using Zaï pits.", visual: "Photo of Yacouba in his forest.", highlight: true },
+                    { id: 4, speaker: "Yashmitha (Spotlight)", type: "Impact", desc: "Senegal Case Study: 12 million trees planted.", visual: "Satellite Before/After comparison." },
+                    { id: 5, speaker: "Saifan (Anchor)", type: "Future", desc: "Fighting terrorism & migration through green jobs.", visual: "Community working together." }
+                ]
+            },
+            bhutan: {
+                title: "Bhutan: Gross National Happiness",
+                subtitle: "\"The Politics of Happiness\"",
+                color: "bg-orange-50",
+                accent: "text-orange-600",
+                why: "Philosophical intrigue + 'Carbon Negative' shock factor.",
+                slides: [
+                    { id: 1, speaker: "Saifan (Anchor)", type: "The Hook", desc: "'A country that values smiles over dollars.'", visual: "Tiger’s Nest Monastery." },
+                    { id: 2, speaker: "Saifan (Anchor)", type: "The Metric", desc: "GDP vs GNH. The 4 Pillars.", visual: "Graphic: Factory vs. Festival." },
+                    { id: 3, speaker: "Yashmitha (Spotlight)", type: "The Miracle", desc: "Carbon Negative Status. Absorbs 3x more CO2 than it emits.", visual: "Pristine forest vs. Smoggy city.", highlight: true },
+                    { id: 4, speaker: "Yashmitha (Spotlight)", type: "Survey", desc: "Measuring the Invisible: 'Do you trust your neighbors?'", visual: "Photo of a Happiness Surveyor." },
+                    { id: 5, speaker: "Saifan (Anchor)", type: "Model", desc: "A sustainable model for the world.", visual: "Bhutanese landscape." }
+                ]
+            }
+        };
+
+        // Chart Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile Menu Toggle
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Render Initial Tab
+            renderTopicContent('svalbard');
+
+            // Render Radar Chart
+            const ctx = document.getElementById('topicRadarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Visual Impact', 
+                        'Narrative Simplicity', 
+                        'Safety for Novice', // Inverted Risk
+                        'Accessibility (Low Tech)', // Inverted Tech Load
+                        'Emotional Resonance',
+                        'MUN Relevance'
+                    ],
+                    datasets: [{
+                        label: 'Svalbard (Recommended)',
+                        data: [5, 5, 5, 5, 4, 5],
+                        fill: true,
+                        backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                        borderColor: 'rgb(14, 165, 233)',
+                        pointBackgroundColor: 'rgb(14, 165, 233)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(14, 165, 233)'
+                    }, {
+                        label: 'Great Green Wall',
+                        data: [4, 4, 4, 4, 5, 5],
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointBackgroundColor: 'rgb(16, 185, 129)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(16, 185, 129)'
+                    }, {
+                        label: 'Bhutan (GNH)',
+                        data: [3, 3, 3, 3, 3, 5],
+                        fill: true,
+                        backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                        borderColor: 'rgb(249, 115, 22)',
+                        pointBackgroundColor: 'rgb(249, 115, 22)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(249, 115, 22)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { display: true, color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: {
+                                font: { size: 12, family: 'Inter' },
+                                color: '#475569'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: { stepSize: 1, backdropColor: 'transparent' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Inter' }, padding: 20 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: 'Inter' },
+                            bodyFont: { size: 13, family: 'Inter' }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Tab Switching Logic
+        function switchTab(topicKey) {
+            // Update State
+            state.activeTab = topicKey;
+
+            // Update Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if(btn.id === `tab-${topicKey}`) {
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border');
+                    btn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+                    // Reset specific colors based on topic
+                    if(topicKey === 'greenwall') {
+                        btn.classList.remove('bg-brand-600');
+                        btn.classList.add('bg-green-600');
+                    } else if(topicKey === 'bhutan') {
+                        btn.classList.remove('bg-brand-600');
+                        btn.classList.add('bg-orange-600');
+                    }
+                } else {
+                    btn.className = 'tab-btn px-6 py-2 rounded-full text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all';
+                }
+            });
+
+            // Render Content
+            renderTopicContent(topicKey);
+        }
+
+        function renderTopicContent(key) {
+            const data = topicData[key];
+            const container = document.getElementById('topic-content');
+            
+            // Fade Out Effect
+            container.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div class="p-8 border-b border-slate-100 ${data.color}">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-slate-900">${data.title}</h3>
+                                <p class="text-lg ${data.accent} font-medium mt-1">${data.subtitle}</p>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-slate-100 max-w-md">
+                                <p class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Why this works</p>
+                                <p class="text-sm text-slate-700 leading-tight">${data.why}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="grid gap-6">
+                            ${data.slides.map(slide => `
+                                <div class="flex flex-col md:flex-row gap-6 p-4 rounded-xl border ${slide.highlight ? 'border-brand-200 bg-brand-50/50 ring-1 ring-brand-100' : 'border-slate-100 bg-white hover:bg-slate-50'} transition-colors">
+                                    <div class="flex-shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-full ${slide.highlight ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500'} font-bold text-xl">
+                                        ${slide.id}
+                                    </div>
+                                    <div class="flex-grow">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-xs font-bold px-2 py-0.5 rounded ${slide.speaker.includes('Anchor') ? 'bg-slate-200 text-slate-700' : 'bg-accent-light text-accent-dark'}">
+                                                ${slide.speaker}
+                                            </span>
+                                            <span class="text-sm font-semibold text-slate-900">${slide.type}</span>
+                                        </div>
+                                        <p class="text-slate-700 mb-2">${slide.desc}</p>
+                                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                                            <span>🖼️ Visual Strategy:</span>
+                                            <span class="italic text-slate-600">${slide.visual}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.style.opacity = '1';
+                container.classList.add('fade-in');
+            }, 150);
+        }
+
+    </script>
+</body>
+</html>
